@@ -3,7 +3,9 @@ from models.user import User
 from schemas import UserCreate
 from passlib.context import CryptContext
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+# Use bcrypt+SHA256 for new passwords (avoids bcrypt's 72-byte limit),
+# but keep plain bcrypt verification for existing stored hashes.
+pwd_context = CryptContext(schemes=["bcrypt_sha256", "bcrypt"], deprecated="auto")
 
 def get_password_hash(password):
     return pwd_context.hash(password)

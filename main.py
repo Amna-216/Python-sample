@@ -2,13 +2,19 @@ from fastapi import FastAPI, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from dotenv import load_dotenv
 import os
-from database import SessionLocal
+from database import SessionLocal, engine
+from models.user import Base
 import crud, schemas
 from schemas import UserCreate, UserLogin, UserProfile
 
 load_dotenv()
 
 app = FastAPI()
+
+@app.on_event("startup")
+def on_startup():
+    # Ensure tables exist when app starts (useful when migrations haven't been run yet).
+    Base.metadata.create_all(bind=engine)
 
 def get_db():
     db = SessionLocal()
